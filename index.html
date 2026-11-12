@@ -1054,6 +1054,26 @@
       background: var(--accent-soft);
     }
 
+    .library-count {
+      margin-left: auto;
+      color: var(--text-faint);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .sort-select {
+      min-height: 36px;
+      padding: 5px 28px 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 650;
+      background: var(--surface-solid);
+      cursor: pointer;
+    }
+
     .card-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1063,7 +1083,7 @@
     .flashcard-item {
       position: relative;
       display: flex;
-      min-height: 220px;
+      min-height: 280px;
       flex-direction: column;
       padding: 20px;
       overflow: hidden;
@@ -1121,6 +1141,14 @@
       color: var(--amber);
     }
 
+    .due-status.now {
+      color: var(--amber);
+    }
+
+    .due-status.overdue {
+      color: var(--red);
+    }
+
     .due-status .status-dot {
       width: 6px;
       height: 6px;
@@ -1170,7 +1198,7 @@
 
     .flashcard-back {
       display: -webkit-box;
-      margin: 12px 0 20px;
+      margin: 12px 0 14px;
       overflow: hidden;
       color: var(--text-soft);
       font-size: 12px;
@@ -1179,12 +1207,76 @@
       -webkit-line-clamp: 3;
     }
 
+    .card-signals {
+      display: grid;
+      grid-template-columns: minmax(88px, auto) minmax(90px, 1fr);
+      gap: 14px;
+      align-items: end;
+      margin-top: auto;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .signal-label {
+      display: block;
+      color: var(--text-faint);
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    .signal-value {
+      display: block;
+      margin-top: 3px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .mastery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-faint);
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    .mastery-head strong {
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .mastery-track {
+      height: 5px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--surface-muted);
+    }
+
+    .mastery-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--amber);
+      transition: width 400ms ease;
+    }
+
+    .mastery-fill.learning {
+      background: var(--blue);
+    }
+
+    .mastery-fill.mature {
+      background: var(--accent);
+    }
+
     .flashcard-footer {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 12px;
-      margin-top: auto;
+      margin-top: 12px;
     }
 
     .tag-list {
@@ -1257,6 +1349,27 @@
       align-items: center;
       gap: 18px;
       margin-bottom: 18px;
+    }
+
+    .review-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: -3px 0 14px;
+      color: var(--text-faint);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .review-flow span {
+      color: color-mix(in srgb, var(--accent) 55%, var(--text-faint));
+    }
+
+    .review-flow strong {
+      color: var(--text-soft);
+      font-weight: 720;
     }
 
     .review-topline .btn {
@@ -1400,7 +1513,7 @@
     .grade-grid {
       display: grid;
       width: 100%;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
     }
 
@@ -1431,24 +1544,38 @@
       border-color: var(--line-strong);
     }
 
-    .grade-button.again:hover {
+    .grade-button.forgot:hover {
       border-color: var(--red);
       background: var(--red-soft);
     }
 
-    .grade-button.hard:hover {
+    .grade-button.fuzzy:hover {
       border-color: var(--amber);
       background: var(--amber-soft);
     }
 
-    .grade-button.good:hover {
+    .grade-button.remember:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
 
-    .grade-button.easy:hover {
-      border-color: var(--blue);
-      background: var(--blue-soft);
+    .grade-button kbd {
+      margin-left: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .library-count {
+        margin-left: 0;
+      }
+
+      .sort-select {
+        flex: 1;
+      }
+
+      .card-signals {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
     }
 
     .review-complete {
@@ -2042,7 +2169,7 @@
       }
 
       .grade-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .grade-button {
@@ -2273,7 +2400,7 @@
                 </div>
                 <div class="up-next-item">
                   <span class="up-next-number">R</span>
-                  <div class="up-next-copy"><strong>开始今日复习</strong><span>空格翻面，数字键评价记忆</span></div>
+                  <div class="up-next-copy"><strong>开始今日复习</strong><span>空格翻面，1/2/3 评价记忆</span></div>
                 </div>
               </div>
             </article>
@@ -2302,6 +2429,12 @@
               <button class="filter-chip" type="button" data-filter="new">新卡片</button>
               <button class="filter-chip" type="button" data-filter="mature">已掌握</button>
             </div>
+            <span class="library-count" id="libraryCount">0 张</span>
+            <select class="sort-select" id="sortSelect" aria-label="卡片排序方式">
+              <option value="priority">按复习优先级</option>
+              <option value="mastery">掌握度从低到高</option>
+              <option value="recent">最近添加</option>
+            </select>
           </div>
 
           <div class="card-grid" id="libraryGrid"></div>
@@ -2326,7 +2459,7 @@
             <article class="metric-card">
               <div class="metric-top"><span>正确率</span><span class="metric-icon amber" aria-hidden="true">◎</span></div>
               <div class="metric-value" id="statsAccuracy">—</div>
-              <div class="metric-caption">模糊、记住、简单均计为成功</div>
+              <div class="metric-caption">模糊与记得均计为成功</div>
             </article>
             <article class="metric-card">
               <div class="metric-top"><span>活跃天数</span><span class="metric-icon blue" aria-hidden="true">▦</span></div>
@@ -2336,7 +2469,7 @@
             <article class="metric-card">
               <div class="metric-top"><span>已掌握</span><span class="metric-icon" aria-hidden="true">◆</span></div>
               <div class="metric-value" id="statsMastered">0</div>
-              <div class="metric-caption">复习间隔达到 7 天</div>
+              <div class="metric-caption">连续成功 3 次或间隔 21 天</div>
             </article>
           </div>
 
@@ -2434,9 +2567,8 @@
     "use strict";
 
     const STORAGE_KEY = "recall-radar:v1";
-    const APP_VERSION = 1;
+    const APP_VERSION = 2;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const MINUTE_MS = 60 * 1000;
     const MAX_INTERVAL_DAYS = 365;
     const MAX_CARDS = 5000;
 
@@ -2513,6 +2645,7 @@
     let activeView = "home";
     let libraryFilter = "all";
     let libraryQuery = "";
+    let librarySort = "priority";
     let reviewQueue = [];
     let reviewIndex = 0;
     let reviewRevealed = false;
@@ -2536,6 +2669,8 @@
       startReviewButton: document.getElementById("startReviewButton"),
       libraryGrid: document.getElementById("libraryGrid"),
       libraryEmpty: document.getElementById("libraryEmpty"),
+      libraryCount: document.getElementById("libraryCount"),
+      sortSelect: document.getElementById("sortSelect"),
       searchInput: document.getElementById("searchInput"),
       reviewShell: document.getElementById("reviewShell"),
       cardDialog: document.getElementById("cardDialog"),
@@ -2580,6 +2715,7 @@
           intervalDays: card.dueOffset < 0 ? 1 : 0,
           ease: 2.5,
           reviews: card.dueOffset < 0 ? 1 : 0,
+          repetitions: card.dueOffset < 0 ? 1 : 0,
           lapses: 0,
           lastReviewedAt: card.dueOffset < 0 ? now - DAY_MS : null
         })),
@@ -2636,6 +2772,8 @@
       const front = String(card.front || "").trim().slice(0, 1000);
       const back = String(card.back || "").trim().slice(0, 4000);
       if (!front || !back) return null;
+      const reviews = Math.max(0, Math.floor(finiteNumber(card.reviews, 0)));
+      const inferredRepetitions = reviews > 0 ? Math.max(1, Math.min(reviews, 5)) : 0;
 
       return {
         id: typeof card.id === "string" && card.id ? card.id.slice(0, 100) : uid(),
@@ -2648,7 +2786,8 @@
         dueAt: finiteNumber(card.dueAt, Date.now()),
         intervalDays: clamp(finiteNumber(card.intervalDays, 0), 0, MAX_INTERVAL_DAYS),
         ease: clamp(finiteNumber(card.ease, 2.5), 1.3, 3),
-        reviews: Math.max(0, Math.floor(finiteNumber(card.reviews, 0))),
+        reviews,
+        repetitions: Math.max(0, Math.floor(finiteNumber(card.repetitions, inferredRepetitions))),
         lapses: Math.max(0, Math.floor(finiteNumber(card.lapses, 0))),
         lastReviewedAt: card.lastReviewedAt == null ? null : finiteNumber(card.lastReviewedAt, null)
       };
@@ -2721,7 +2860,7 @@
 
     function getCardStage(card) {
       if (card.reviews === 0) return "new";
-      if (card.intervalDays >= 7) return "mature";
+      if (card.repetitions >= 3 || card.intervalDays >= 21) return "mature";
       return "learning";
     }
 
@@ -2730,6 +2869,34 @@
       if (stage === "new") return "新卡片";
       if (stage === "mature") return "已掌握";
       return "学习中";
+    }
+
+    function getMastery(card) {
+      const repetitions = Math.max(0, finiteNumber(card.repetitions, 0));
+      const intervalDays = Math.max(0, finiteNumber(card.intervalDays, 0));
+      const score = card.reviews === 0
+        ? 0
+        : clamp(
+            Math.round(Math.min(repetitions, 5) * 15 + Math.log2(intervalDays + 1) * 5),
+            5,
+            100
+          );
+      const label = score === 0
+        ? "未开始"
+        : score < 35
+          ? "起步"
+          : score < 65
+            ? "熟悉中"
+            : score < 85
+              ? "较牢固"
+              : "已掌握";
+      return { score, label, stage: getCardStage(card) };
+    }
+
+    function getDueTone(card, now = Date.now()) {
+      if (card.dueAt < startOfDay(now)) return "overdue";
+      if (card.dueAt <= now) return "now";
+      return "";
     }
 
     function formatDue(card, now = Date.now()) {
@@ -2775,7 +2942,7 @@
     function getFilteredCards() {
       const query = libraryQuery.trim().toLocaleLowerCase("zh-CN");
       const now = Date.now();
-      return state.cards
+      const cards = state.cards
         .filter((card) => {
           if (libraryFilter === "due" && card.dueAt > now) return false;
           if (libraryFilter === "new" && card.reviews > 0) return false;
@@ -2785,55 +2952,67 @@
             .join(" ")
             .toLocaleLowerCase("zh-CN")
             .includes(query);
-        })
-        .sort((a, b) => a.dueAt - b.dueAt || b.createdAt - a.createdAt);
+        });
+
+      return cards.sort((a, b) => {
+        if (librarySort === "recent") {
+          return b.createdAt - a.createdAt;
+        }
+        if (librarySort === "mastery") {
+          return getMastery(a).score - getMastery(b).score || a.dueAt - b.dueAt;
+        }
+        const aDue = a.dueAt <= now ? 0 : 1;
+        const bDue = b.dueAt <= now ? 0 : 1;
+        return aDue - bDue
+          || a.dueAt - b.dueAt
+          || getMastery(a).score - getMastery(b).score
+          || b.createdAt - a.createdAt;
+      });
     }
 
     function calculateSchedule(card, rating, now = Date.now()) {
-      const currentInterval = clamp(finiteNumber(card.intervalDays, 0), 0, MAX_INTERVAL_DAYS);
+      const qualityByRating = { forgot: 1, fuzzy: 3, remember: 5 };
+      const quality = qualityByRating[rating];
+      if (quality == null) throw new Error(`Unknown rating: ${rating}`);
+
+      const currentInterval = clamp(finiteNumber(card.intervalDays, 0), 1, MAX_INTERVAL_DAYS);
       const currentEase = clamp(finiteNumber(card.ease, 2.5), 1.3, 3);
-      const isNew = finiteNumber(card.reviews, 0) === 0;
-      let intervalDays = currentInterval;
-      let ease = currentEase;
-      let dueAt;
+      const currentRepetitions = Math.max(0, Math.floor(finiteNumber(card.repetitions, 0)));
+      let repetitions = currentRepetitions;
+      let intervalDays;
       let lapses = Math.max(0, finiteNumber(card.lapses, 0));
 
-      if (rating === "again") {
-        intervalDays = 0;
-        ease = Math.max(1.3, currentEase - 0.2);
-        dueAt = now + 10 * MINUTE_MS;
+      if (quality < 3) {
+        repetitions = 0;
+        intervalDays = 1;
         lapses += 1;
-      } else if (rating === "hard") {
-        intervalDays = isNew ? 1 : Math.max(1, Math.round(currentInterval * 1.2));
-        ease = Math.max(1.3, currentEase - 0.15);
-        dueAt = now + intervalDays * DAY_MS;
-      } else if (rating === "good") {
-        intervalDays = isNew ? 1 : Math.max(1, Math.round(currentInterval * currentEase));
-        dueAt = now + intervalDays * DAY_MS;
-      } else if (rating === "easy") {
-        intervalDays = isNew ? 3 : Math.max(2, Math.round(currentInterval * currentEase * 1.3));
-        ease = Math.min(3, currentEase + 0.1);
-        dueAt = now + intervalDays * DAY_MS;
       } else {
-        throw new Error(`Unknown rating: ${rating}`);
+        repetitions += 1;
+        if (currentRepetitions === 0) {
+          intervalDays = 1;
+        } else if (currentRepetitions === 1) {
+          intervalDays = 6;
+        } else {
+          intervalDays = Math.round(currentInterval * currentEase);
+        }
       }
 
       intervalDays = clamp(intervalDays, 0, MAX_INTERVAL_DAYS);
-      if (intervalDays === MAX_INTERVAL_DAYS) {
-        dueAt = now + MAX_INTERVAL_DAYS * DAY_MS;
-      }
+      const easeDelta = 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
+      const ease = clamp(currentEase + easeDelta, 1.3, 3);
 
       return {
-        dueAt,
+        dueAt: now + intervalDays * DAY_MS,
         intervalDays,
         ease: Number(ease.toFixed(2)),
-        lapses
+        lapses,
+        repetitions,
+        quality
       };
     }
 
     function formatIntervalPreview(card, rating) {
       const next = calculateSchedule(card, rating);
-      if (rating === "again") return "10 分钟后";
       return `${next.intervalDays} 天后`;
     }
 
@@ -2970,13 +3149,15 @@
     function renderLibrary() {
       if (!elements.libraryGrid) return;
       const cards = getFilteredCards();
+      elements.libraryCount.textContent = `${cards.length} / ${state.cards.length} 张`;
       elements.libraryGrid.innerHTML = cards.map((card) => {
         const stage = getCardStage(card);
-        const due = card.dueAt <= Date.now();
+        const mastery = getMastery(card);
+        const dueTone = getDueTone(card);
         return `
           <article class="flashcard-item ${stage}">
             <div class="flashcard-meta">
-              <span class="due-status ${due ? "due" : ""}">
+              <span class="due-status ${dueTone}">
                 <i class="status-dot ${stage}"></i>${formatDue(card)}
               </span>
               <div class="card-menu">
@@ -2986,6 +3167,21 @@
             </div>
             <h3 class="flashcard-front">${escapeHtml(card.front)}</h3>
             <p class="flashcard-back">${escapeHtml(card.back)}</p>
+            <div class="card-signals">
+              <div>
+                <span class="signal-label">下次复习</span>
+                <strong class="signal-value">${formatDue(card)}</strong>
+              </div>
+              <div>
+                <div class="mastery-head">
+                  <span>掌握度 · ${mastery.label}</span>
+                  <strong>${mastery.score}%</strong>
+                </div>
+                <div class="mastery-track" role="progressbar" aria-label="掌握度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${mastery.score}">
+                  <div class="mastery-fill ${stage}" style="width:${mastery.score}%"></div>
+                </div>
+              </div>
+            </div>
             <div class="flashcard-footer">
               <div class="tag-list">
                 ${card.tags.length
@@ -3145,6 +3341,9 @@
             <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
           </div>
         </div>
+        <div class="review-flow" aria-label="复习流程">
+          <strong>看题</strong><span>→</span><strong>空格翻面</strong><span>→</span><strong>1 / 2 / 3 评分</strong><span>→</span><strong>SM-2 安排下次</strong>
+        </div>
         <article class="review-card">
           <div class="review-card-meta">
             <span>${getStageLabel(card)} · ${card.reviews} 次复习</span>
@@ -3162,10 +3361,9 @@
         <div class="review-actions">
           ${reviewRevealed
             ? `<div class="grade-grid">
-                <button class="grade-button again" type="button" data-grade="again">忘记了<span>${formatIntervalPreview(card, "again")} · 1</span></button>
-                <button class="grade-button hard" type="button" data-grade="hard">有点模糊<span>${formatIntervalPreview(card, "hard")} · 2</span></button>
-                <button class="grade-button good" type="button" data-grade="good">记住了<span>${formatIntervalPreview(card, "good")} · 3</span></button>
-                <button class="grade-button easy" type="button" data-grade="easy">很简单<span>${formatIntervalPreview(card, "easy")} · 4</span></button>
+                <button class="grade-button forgot" type="button" data-grade="forgot">忘了<span>${formatIntervalPreview(card, "forgot")} · <kbd>1</kbd></span></button>
+                <button class="grade-button fuzzy" type="button" data-grade="fuzzy">模糊<span>${formatIntervalPreview(card, "fuzzy")} · <kbd>2</kbd></span></button>
+                <button class="grade-button remember" type="button" data-grade="remember">记得<span>${formatIntervalPreview(card, "remember")} · <kbd>3</kbd></span></button>
               </div>`
             : `<button class="btn btn-primary reveal-button" type="button" data-action="reveal">显示答案 <kbd style="color:inherit;border-color:rgba(255,255,255,.28)">Space</kbd></button>`}
         </div>
@@ -3189,13 +3387,14 @@
       card.intervalDays = schedule.intervalDays;
       card.ease = schedule.ease;
       card.lapses = schedule.lapses;
+      card.repetitions = schedule.repetitions;
       card.reviews += 1;
       card.lastReviewedAt = now;
 
       const key = dateKey(now);
       if (!state.activity[key]) state.activity[key] = { reviews: 0, remembered: 0, again: 0 };
       state.activity[key].reviews += 1;
-      if (rating === "again") {
+      if (rating === "forgot") {
         state.activity[key].again += 1;
       } else {
         state.activity[key].remembered += 1;
@@ -3267,6 +3466,7 @@
           intervalDays: 0,
           ease: 2.5,
           reviews: 0,
+          repetitions: 0,
           lapses: 0,
           lastReviewedAt: null
         });
@@ -3297,6 +3497,7 @@
       card.intervalDays = 0;
       card.ease = 2.5;
       card.reviews = 0;
+      card.repetitions = 0;
       card.lapses = 0;
       card.lastReviewedAt = null;
       saveState();
@@ -3460,6 +3661,10 @@
         libraryQuery = event.target.value;
         renderLibrary();
       });
+      elements.sortSelect.addEventListener("change", (event) => {
+        librarySort = event.target.value;
+        renderLibrary();
+      });
       elements.importInput.addEventListener("change", () => importData(elements.importInput.files[0]));
       elements.cardDialog.addEventListener("click", (event) => {
         if (event.target === elements.cardDialog) closeCardDialog();
@@ -3489,9 +3694,9 @@
           if (event.code === "Space") {
             event.preventDefault();
             revealAnswer();
-          } else if (reviewRevealed && ["1", "2", "3", "4"].includes(event.key)) {
+          } else if (reviewRevealed && ["1", "2", "3"].includes(event.key)) {
             event.preventDefault();
-            const ratings = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
+            const ratings = { "1": "forgot", "2": "fuzzy", "3": "remember" };
             gradeCurrentCard(ratings[event.key]);
           }
           return;
@@ -3518,6 +3723,7 @@
       dateKey,
       getDueCards,
       getCardStage,
+      getMastery,
       getTotals,
       startReview,
       state: () => state

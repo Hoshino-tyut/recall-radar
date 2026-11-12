@@ -81,24 +81,61 @@ async function run() {
     const scheduled = await page.evaluate(() => {
       const now = new Date("2026-11-12T08:00:00+08:00").getTime();
       return window.__RECALL_RADAR__.calculateSchedule(
-        { intervalDays: 2, ease: 2.5, reviews: 2, lapses: 0 },
-        "good",
+        { intervalDays: 2, ease: 2.5, reviews: 2, repetitions: 2, lapses: 0 },
+        "remember",
         now
       );
     });
     assert.equal(scheduled.intervalDays, 5);
-    assert.equal(scheduled.ease, 2.5);
+    assert.equal(scheduled.ease, 2.6);
+    assert.equal(scheduled.repetitions, 3);
+
+    const fuzzySchedule = await page.evaluate(() => {
+      const now = Date.now();
+      return window.__RECALL_RADAR__.calculateSchedule(
+        { intervalDays: 1, ease: 2.5, reviews: 1, repetitions: 1, lapses: 0 },
+        "fuzzy",
+        now
+      );
+    });
+    assert.equal(fuzzySchedule.intervalDays, 6);
+    assert.equal(fuzzySchedule.ease, 2.36);
 
     const reviewedId = await page.evaluate(() => window.__RECALL_RADAR__.getDueCards()[0].id);
     await page.locator("#startReviewButton").click();
-    await page.locator('[data-action="reveal"]').click();
-    await page.locator('[data-grade="good"]').click();
+    await page.keyboard.press("Space");
+    await page.waitForSelector(".grade-grid");
+    assert.equal(await page.locator("[data-grade]").count(), 3, "review should expose three ratings");
+    await page.keyboard.press("2");
     const reviewed = await page.evaluate(
       (id) => window.__RECALL_RADAR__.getState().cards.find((card) => card.id === id),
       reviewedId
     );
     assert.equal(reviewed.reviews, 2);
+    assert.equal(reviewed.repetitions, 2);
     assert.ok(reviewed.dueAt > Date.now());
+
+    await page.locator('.nav-button[data-view="library"]').click();
+    assert.equal(await page.locator(".card-signals").count(), 9);
+    assert.ok(
+      (await page.locator(".card-signals").first().textContent()).includes("下次复习")
+    );
+    await page.locator("#sortSelect").selectOption("mastery");
+    assert.equal(await page.locator("#sortSelect").inputValue(), "mastery");
+    assert.equal(
+      await page.locator(".mastery-head strong").first().textContent(),
+      "0%",
+      "mastery sort should place the least mastered cards first"
+    );
+
+    await page.locator('.nav-button[data-view="home"]').click();
+    await page.keyboard.press("/");
+    await page.waitForSelector("#view-library.active");
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      "searchInput",
+      "slash should focus search"
+    );
 
     const mobile = await context.newPage();
     await mobile.setViewportSize({ width: 390, height: 844 });
