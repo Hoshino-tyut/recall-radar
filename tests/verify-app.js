@@ -47,6 +47,22 @@ async function run() {
     let state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
     assert.equal(state.cards.length, 8, "starter deck should contain 8 cards");
     assert.equal(await page.locator("#metricTotal").textContent(), "8");
+    const dueCount = await page.evaluate(() => window.__RECALL_RADAR__.getDueCards().length);
+    assert.equal(await page.locator("#navDueCount").textContent(), String(dueCount));
+    assert.equal(await page.locator("#metricDue").textContent(), String(dueCount));
+    assert.equal(await page.locator("#orbitDue").textContent(), "0");
+    assert.ok((await page.locator(".local-only-badge").textContent()).includes("仅存本机"));
+
+    await page.locator('.up-next-item[data-action="add"]').click();
+    await page.locator("#cardDialog").waitFor({ state: "visible" });
+    await page.locator('[data-action="close-dialog"]').first().click();
+
+    await page.locator('.up-next-item[data-view="library"]').click();
+    await page.waitForSelector("#view-library.active");
+    await page.locator('.nav-button[data-view="home"]').click();
+    await page.locator('.up-next-item[data-action="start-review"]').click();
+    await page.waitForSelector("#view-review.active");
+    await page.locator('#view-review [data-view="home"]').click();
 
     await page.locator('button[data-action="add"]').first().click();
     await page.locator("#cardFront").fill("浏览器本地存储的作用是什么？");
@@ -114,9 +130,12 @@ async function run() {
     assert.equal(reviewed.reviews, 2);
     assert.equal(reviewed.repetitions, 2);
     assert.ok(reviewed.dueAt > Date.now());
+    assert.equal(await page.locator("#orbitDue").textContent(), "1");
 
     await page.locator('.nav-button[data-view="library"]').click();
     assert.equal(await page.locator(".card-signals").count(), 9);
+    assert.equal(await page.locator(".flashcard-item .stage-label").count(), 9);
+    assert.equal(await page.locator(".flashcard-meta .status-dot").count(), 0);
     assert.ok(
       (await page.locator(".card-signals").first().textContent()).includes("下次复习")
     );

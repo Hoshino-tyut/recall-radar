@@ -16,7 +16,7 @@
       --surface-muted: #edf2ed;
       --text: #17221c;
       --text-soft: #607068;
-      --text-faint: #8d9a93;
+      --text-faint: #6b7a72;
       --line: rgba(31, 58, 43, 0.12);
       --line-strong: rgba(31, 58, 43, 0.22);
       --accent: #237a57;
@@ -399,6 +399,20 @@
       font-weight: 650;
       white-space: nowrap;
       background: color-mix(in srgb, var(--surface-solid) 62%, transparent);
+    }
+
+    .local-only-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+      border-radius: 999px;
+      color: var(--accent-strong);
+      font-size: 10px;
+      font-weight: 720;
+      white-space: nowrap;
+      background: var(--accent-wash);
     }
 
     main {
@@ -852,6 +866,19 @@
       border-bottom: 0;
     }
 
+    .up-next-item[data-action],
+    .up-next-item[data-view] {
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .up-next-item[data-action]:hover,
+    .up-next-item[data-view]:hover {
+      background: var(--surface-muted);
+      transform: translateX(2px);
+    }
+
     .up-next-number {
       display: grid;
       width: 28px;
@@ -1152,6 +1179,27 @@
     .due-status .status-dot {
       width: 6px;
       height: 6px;
+    }
+
+    .stage-label {
+      display: inline-flex;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--amber);
+      font-size: 9px;
+      font-weight: 760;
+      line-height: 1.4;
+      background: var(--amber-soft);
+    }
+
+    .stage-label.learning {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .stage-label.mature {
+      color: var(--accent-strong);
+      background: var(--accent-soft);
     }
 
     .card-menu {
@@ -2079,6 +2127,10 @@
         display: none;
       }
 
+      .local-only-badge {
+        display: none;
+      }
+
       .topbar-actions .btn span:last-child {
         display: none;
       }
@@ -2258,7 +2310,7 @@
 
       <div class="sidebar-note">
         <strong>知识不是一遍记住的。</strong>
-        在即将遗忘时复习，比反复重读更有效。数据只保存在当前浏览器中。
+        在即将遗忘时复习，比反复重读更有效。
       </div>
 
       <div class="sidebar-footer">
@@ -2274,6 +2326,7 @@
           <h2 id="pageTitle">今日复习</h2>
         </div>
         <div class="topbar-actions">
+          <span class="local-only-badge" title="卡片与学习记录仅保存在当前浏览器">仅存本机</span>
           <span class="date-chip" id="todayLabel"></span>
           <button class="btn btn-sm" type="button" data-action="export" title="导出 JSON 备份">
             <span aria-hidden="true">↓</span><span>导出</span>
@@ -2309,7 +2362,7 @@
               <span class="orbit-dot"></span>
               <div class="orbit-core">
                 <strong id="orbitDue">0</strong>
-                <span>张卡片等待复习</span>
+                <span>今日已复习</span>
               </div>
             </div>
           </div>
@@ -2317,7 +2370,7 @@
           <div class="metrics-grid">
             <article class="metric-card">
               <div class="metric-top">
-                <span>今日到期</span>
+                <span>待复习</span>
                 <span class="metric-icon amber" aria-hidden="true">◷</span>
               </div>
               <div class="metric-value" id="metricDue">0</div>
@@ -2390,15 +2443,15 @@
                 </div>
               </div>
               <div class="up-next-list">
-                <div class="up-next-item">
+                <div class="up-next-item" role="button" tabindex="0" data-action="add">
                   <span class="up-next-number">N</span>
                   <div class="up-next-copy"><strong>新建一张知识卡片</strong><span>记录概念、公式或易错点</span></div>
                 </div>
-                <div class="up-next-item">
+                <div class="up-next-item" role="button" tabindex="0" data-view="library">
                   <span class="up-next-number">/</span>
                   <div class="up-next-copy"><strong>搜索卡片库</strong><span>按问题、答案或标签查找</span></div>
                 </div>
-                <div class="up-next-item">
+                <div class="up-next-item" role="button" tabindex="0" data-action="start-review">
                   <span class="up-next-number">R</span>
                   <div class="up-next-copy"><strong>开始今日复习</strong><span>空格翻面，1/2/3 评价记忆</span></div>
                 </div>
@@ -2853,11 +2906,6 @@
         .sort((a, b) => a.dueAt - b.dueAt || a.createdAt - b.createdAt);
     }
 
-    function getDueTodayCards(now = Date.now()) {
-      const limit = endOfDay(now);
-      return state.cards.filter((card) => card.dueAt <= limit);
-    }
-
     function getCardStage(card) {
       if (card.reviews === 0) return "new";
       if (card.repetitions >= 3 || card.intervalDays >= 21) return "mature";
@@ -3036,12 +3084,12 @@
     function renderChrome() {
       const now = Date.now();
       const dueNow = getDueCards(now).length;
-      const dueToday = getDueTodayCards(now).length;
+      const reviewedToday = state.activity[dateKey(now)]?.reviews || 0;
       elements.todayLabel.textContent = dueFormatter.format(new Date(now));
       elements.navDueCount.textContent = String(dueNow);
       elements.navCardCount.textContent = String(state.cards.length);
-      elements.orbitDue.textContent = String(dueNow);
-      elements.metricDue.textContent = String(dueToday);
+      elements.orbitDue.textContent = String(reviewedToday);
+      elements.metricDue.textContent = String(dueNow);
       elements.metricTotal.textContent = String(state.cards.length);
       elements.metricStreak.textContent = String(computeStreak(now));
       elements.startReviewButton.disabled = dueNow === 0;
@@ -3158,7 +3206,7 @@
           <article class="flashcard-item ${stage}">
             <div class="flashcard-meta">
               <span class="due-status ${dueTone}">
-                <i class="status-dot ${stage}"></i>${formatDue(card)}
+                <span class="stage-label ${stage}">${getStageLabel(card)}</span>${formatDue(card)}
               </span>
               <div class="card-menu">
                 <button class="mini-icon" type="button" data-action="edit" data-id="${card.id}" title="编辑卡片" aria-label="编辑卡片">✎</button>
@@ -3602,6 +3650,8 @@
         elements.importInput.click();
       } else if (action === "practice") {
         startReview("practice");
+      } else if (action === "start-review") {
+        startReview("due");
       } else if (action === "reveal") {
         revealAnswer();
       }
@@ -3678,6 +3728,14 @@
         const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
         if (elements.cardDialog.open) {
           if (event.key === "Escape") closeCardDialog();
+          return;
+        }
+        const focusedShortcut = document.activeElement?.closest?.(
+          ".up-next-item[data-action], .up-next-item[data-view]"
+        );
+        if (focusedShortcut && (event.key === "Enter" || event.code === "Space")) {
+          event.preventDefault();
+          focusedShortcut.click();
           return;
         }
         if (typing) {
