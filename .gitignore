@@ -3,3 +3,7 @@ node_modules/
 Thumbs.db
 *.log
 test-results/
+
+# Personal coursework and submission files
+submission-private/
+private/
