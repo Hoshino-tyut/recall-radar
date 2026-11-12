@@ -1,0 +1,120 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("playwright-core");
+
+function findBrowser() {
+  const candidates = [
+    process.env.BROWSER_PATH,
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/usr/bin/google-chrome",
+    "/usr/bin/microsoft-edge",
+    "/usr/bin/chromium"
+  ].filter(Boolean);
+  return candidates.find((candidate) => fs.existsSync(candidate));
+}
+
+async function run() {
+  const executablePath = findBrowser();
+  if (!executablePath) {
+    throw new Error("No local Edge/Chrome found. Set BROWSER_PATH and retry.");
+  }
+
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+      if (message.type() === "warning" && !message.text().includes("Import rejected:")) {
+        consoleErrors.push(`warning: ${message.text()}`);
+      }
+    });
+
+    const appUrl = pathToFileURL(path.resolve(__dirname, "..", "index.html")).href;
+    await page.goto(appUrl, { waitUntil: "load" });
+    await page.waitForSelector("#view-home.active");
+
+    let state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
+    assert.equal(state.cards.length, 8, "starter deck should contain 8 cards");
+    assert.equal(await page.locator("#metricTotal").textContent(), "8");
+
+    await page.locator('button[data-action="add"]').first().click();
+    await page.locator("#cardFront").fill("浏览器本地存储的作用是什么？");
+    await page.locator("#cardBack").fill("在浏览器中持久保存键值数据，刷新页面后仍然存在。");
+    await page.locator("#cardTags").fill("Web, 测试");
+    await page.locator('#cardForm button[type="submit"]').click();
+    await page.locator("#cardDialog").waitFor({ state: "hidden" });
+    state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
+    assert.equal(state.cards.length, 9, "a valid card should be added");
+    await page.reload({ waitUntil: "load" });
+    state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
+    assert.equal(state.cards.length, 9, "added card should persist across reloads");
+
+    await page.locator('button[data-action="add"]').first().click();
+    await page.locator('#cardForm button[type="submit"]').click();
+    assert.equal(await page.locator("#cardDialog").evaluate((dialog) => dialog.open), true);
+    state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
+    assert.equal(state.cards.length, 9, "empty form must not add a card");
+    await page.locator('[data-action="close-dialog"]').first().click();
+
+    await page.setInputFiles("#importInput", {
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{ this is not json")
+    });
+    await page.waitForFunction(() =>
+      document.querySelector("#toastStack")?.textContent.includes("导入失败")
+    );
+    state = await page.evaluate(() => window.__RECALL_RADAR__.getState());
+    assert.equal(state.cards.length, 9, "invalid import must preserve existing cards");
+
+    const scheduled = await page.evaluate(() => {
+      const now = new Date("2026-11-12T08:00:00+08:00").getTime();
+      return window.__RECALL_RADAR__.calculateSchedule(
+        { intervalDays: 2, ease: 2.5, reviews: 2, lapses: 0 },
+        "good",
+        now
+      );
+    });
+    assert.equal(scheduled.intervalDays, 5);
+    assert.equal(scheduled.ease, 2.5);
+
+    const reviewedId = await page.evaluate(() => window.__RECALL_RADAR__.getDueCards()[0].id);
+    await page.locator("#startReviewButton").click();
+    await page.locator('[data-action="reveal"]').click();
+    await page.locator('[data-grade="good"]').click();
+    const reviewed = await page.evaluate(
+      (id) => window.__RECALL_RADAR__.getState().cards.find((card) => card.id === id),
+      reviewedId
+    );
+    assert.equal(reviewed.reviews, 2);
+    assert.ok(reviewed.dueAt > Date.now());
+
+    const mobile = await context.newPage();
+    await mobile.setViewportSize({ width: 390, height: 844 });
+    await mobile.goto(appUrl, { waitUntil: "load" });
+    const navBox = await mobile.locator(".nav").boundingBox();
+    assert.ok(navBox && navBox.y > 700, "mobile navigation should stay at viewport bottom");
+
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(consoleErrors, []);
+    console.log("All browser checks passed.");
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent 编程体验记录 · 复习雷达</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #17221c; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .report {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 11mm 14mm 9mm;
+      margin: 0 auto;
+      background: #fff;
+    }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 4mm; border-bottom: 1.3px solid #9fc7ae; }
+    .title-wrap h1 { margin: 0; font-size: 22pt; line-height: 1.12; letter-spacing: -.04em; }
+    .title-wrap p { margin: 2mm 0 0; color: #237a57; font-size: 8pt; font-weight: 700; letter-spacing: .08em; }
+    .meta { min-width: 66mm; color: #52645a; font-size: 8.1pt; line-height: 1.9; text-align: right; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.47fr) minmax(0, .86fr); gap: 7mm; margin-top: 5mm; }
+    .column { min-width: 0; }
+    h2 { margin: 4.5mm 0 2.3mm; padding-bottom: 1.3mm; border-bottom: 1px solid #c9ddd0; color: #155d42; font-size: 10.1pt; line-height: 1.2; }
+    h2:first-child { margin-top: 0; }
+    p { margin: 0; font-size: 8.9pt; line-height: 1.68; color: #2f4036; text-align: justify; }
+    .lead { padding: 2.8mm 3.2mm; border-left: 3px solid #237a57; border-radius: 1mm; background: #eef7f1; }
+    table { width: 100%; border-collapse: collapse; font-size: 7.6pt; line-height: 1.42; }
+    th, td { padding: 1.75mm 1.85mm; border: 1px solid #d7e3db; vertical-align: top; text-align: left; }
+    thead th { color: #fff; background: #155d42; font-weight: 700; }
+    tbody th { color: #155d42; font-weight: 700; background: #f5f9f6; }
+    tbody tr:nth-child(even) td { background: #fafcfb; }
+    .checks th:first-child { width: 18mm; }
+    .checks th:nth-child(2) { width: 42mm; }
+    .core { margin-top: 2mm; padding: 3mm; border: 1px solid #d7e3db; border-radius: 2mm; background: #fbfdfb; }
+    .formula { margin: 2.2mm 0 1.8mm; padding: 2.2mm 2.5mm; border-radius: 1.2mm; color: #155d42; font-family: Consolas, monospace; font-size: 8pt; background: #e8f3ec; }
+    .screenshot { display: block; width: 100%; height: auto; border: 1px solid #d7e3db; border-radius: 2mm; box-shadow: 0 2mm 5mm rgba(24, 65, 43, .08); }
+    .caption { margin-top: 1.4mm; color: #718178; font-size: 7pt; text-align: center; }
+    .processes { font-size: 7.1pt; }
+    .processes th { width: 17mm; }
+    .processes td { color: #44564b; }
+    .footer { display: flex; justify-content: space-between; gap: 8mm; margin-top: 4mm; padding-top: 2.2mm; border-top: 1px solid #d7e3db; color: #718178; font-size: 7.1pt; }
+    .tag { color: #237a57; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="report">
+    <header class="head">
+      <div class="title-wrap">
+        <h1>Agent 编程体验记录</h1>
+        <p>从需求到可运行软件 · 复习雷达 Recall Radar</p>
+      </div>
+      <div class="meta">
+        姓名：______________　学号：______________<br>
+        班级：______________　日期：2026 年 11 月 12 日<br>
+        所用工具：OpenAI Codex
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="column">
+        <h2>01　需求与交付</h2>
+        <p class="lead">我想做一个真正愿意长期使用的小工具：把知识点写成问答卡片，在快要遗忘时主动复习，并根据回忆质量自动调整下一次出现时间。最终交付单个 index.html，双击即可运行，不联网、不安装，同时包含卡片管理、学习统计、响应式界面和 JSON 数据备份。</p>
+
+        <h2>02　一次修改</h2>
+        <p>首次在手机尺寸下运行时，底部导航被顶部品牌栏遮住。检查后发现，父元素使用 <strong>backdrop-filter</strong> 后会成为 fixed 子元素的定位容器，使导航相对 66px 高的侧栏定位。移动端移除该属性后，导航恢复到屏幕底部；随后把“导航必须位于视口底部”写入自动测试，防止回归。</p>
+
+        <h2>03　三项检查</h2>
+        <table class="checks">
+          <thead><tr><th>检查项</th><th>操作过程</th><th>结果</th></tr></thead>
+          <tbody><tr><th>正常输入</th><td>新建带两个标签的卡片，保存后刷新。</td><td>卡片从 8 张变为 9 张，刷新后仍存在。</td></tr><tr><th>空输入</th><td>打开新建窗口，不填写内容直接保存。</td><td>必填校验阻止提交，卡片数量不变。</td></tr><tr><th>异常情况</th><td>导入一个被故意破坏的 JSON 文件。</td><td>提示导入失败，原有 9 张卡片保持不变。</td></tr></tbody>
+        </table>
+
+        <h2>04　核心逻辑：下一次什么时候出现</h2>
+        <div class="core">
+          <div class="formula">calculateSchedule(card, rating, now) → { dueAt, intervalDays, ease }</div>
+          <p>该函数不直接修改界面，只接收卡片、记忆评价和当前时间，返回新的到期时间、间隔与难度系数。新卡片选择“忘记”时 10 分钟后再出现，选择“记住”时 1 天后出现，选择“简单”时 3 天后出现；已复习卡片则用原间隔乘以系数来放大间隔。“忘记”会降低系数，使下一次间隔增长更慢。把调度计算与界面更新分开后，函数可以用固定输入验证，也便于未来替换算法。</p>
+        </div>
+      </div>
+
+      <div class="column">
+        <h2>运行截图</h2>
+        <img class="screenshot" src="screenshot-record.png" alt="复习雷达运行截图">
+        <div class="caption">离线单文件应用，可直接双击 HTML 使用</div>
+
+        <h2>软件工程七个过程</h2>
+        <table class="processes">
+          <tbody><tr><th>获得过程</th><td>先明确离线、单文件、主动回忆、自动安排复习和不丢数据等可验收需求，再判断作品是否满足目标。</td></tr><tr><th>供应过程</th><td>交付可直接运行的 index.html，并配套 README、MIT 许可证、自动部署配置、体验记录和截图。</td></tr><tr><th>开发过程</th><td>先设计卡片数据结构与调度规则，再借助 Agent 实现，并用真实浏览器覆盖正常、空输入和异常导入。</td></tr><tr><th>操作过程</th><td>使用者只需双击 HTML 或访问 GitHub Pages，无需安装数据库或启动服务器。</td></tr><tr><th>维护过程</th><td>根据手机端测试结果修复底部导航定位问题，并加入回归检查，防止后续修改再次破坏布局。</td></tr><tr><th>管理过程</th><td>按需求确定、核心功能、浏览器检查、问题修复、文档发布的顺序控制范围，避免偏离单文件目标。</td></tr><tr><th>支持过程</th><td>用 Git 保存版本，用 README 说明使用方法，用 JSON 导出备份数据，并采用 MIT 许可证方便他人学习。</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span><span class="tag">项目：</span>复习雷达 Recall Radar · 单文件 / 离线优先 / 零依赖</span>
+      <span><span class="tag">验证：</span>Edge 真实浏览器自动检查通过</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "recall-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A single-file, offline-first spaced repetition flashcard app.",
+  "scripts": {
+    "test": "node tests/verify-app.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.1"
+  },
+  "license": "MIT"
+}
