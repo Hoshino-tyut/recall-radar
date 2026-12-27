@@ -150,6 +150,10 @@ async function run() {
     await page.locator('.nav-button[data-view="home"]').click();
     await page.keyboard.press("/");
     await page.waitForSelector("#view-library.active");
+    // The app focuses the search box on the next animation frame; wait for it instead of racing it.
+    await page
+      .waitForFunction(() => document.activeElement?.id === "searchInput", null, { timeout: 3000 })
+      .catch(() => {});
     assert.equal(
       await page.evaluate(() => document.activeElement?.id),
       "searchInput",
@@ -161,6 +165,74 @@ async function run() {
     await mobile.goto(appUrl, { waitUntil: "load" });
     const navBox = await mobile.locator(".nav").boundingBox();
     assert.ok(navBox && navBox.y > 700, "mobile navigation should stay at viewport bottom");
+
+    // Regression: the 7-day forecast must count each future day on its own,
+    // instead of accumulating every card due from today up to that day.
+    const forecastPage = await context.newPage();
+    await forecastPage.goto(appUrl, { waitUntil: "load" });
+    await forecastPage.evaluate(() => {
+      const stored = window.__RECALL_RADAR__.state();
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const todayStart = start.getTime();
+      const day = 24 * 60 * 60 * 1000;
+      const at = (offsetDays, hour) => {
+        const date = new Date(todayStart + offsetDays * day);
+        date.setHours(hour, 0, 0, 0);
+        return date.getTime();
+      };
+      const base = stored.cards[0];
+      stored.cards = [
+        { ...base, id: "fc-overdue", front: "overdue", dueAt: at(-2, 12) },
+        { ...base, id: "fc-today", front: "today", dueAt: at(0, 23) },
+        { ...base, id: "fc-tomorrow", front: "tomorrow", dueAt: at(1, 12) },
+        { ...base, id: "fc-day3", front: "day 3", dueAt: at(3, 9) }
+      ];
+      localStorage.setItem("recall-radar:v1", JSON.stringify(stored));
+    });
+    await forecastPage.reload({ waitUntil: "load" });
+    await forecastPage.waitForSelector("#view-home.active");
+    const forecastCounts = await forecastPage.$$eval("#forecastChart .forecast-value", (nodes) =>
+      nodes.map((node) => Number(node.textContent.trim()))
+    );
+    assert.deepEqual(
+      forecastCounts,
+      [2, 1, 0, 1, 0, 0, 0],
+      "forecast: today counts overdue + due today; each future day counts only its own cards"
+    );
+
+    // Regression: duplicate ids and ids containing quotes must stay editable/deletable.
+    const idPage = await context.newPage();
+    await idPage.goto(appUrl, { waitUntil: "load" });
+    await idPage.evaluate(() => {
+      const stored = window.__RECALL_RADAR__.state();
+      const base = stored.cards[0];
+      stored.cards = [
+        { ...base, id: "same", front: "DUP-A" },
+        { ...base, id: "same", front: "DUP-B" },
+        { ...base, id: 'x" data-probe="1', front: "QUOTE" }
+      ];
+      localStorage.setItem("recall-radar:v1", JSON.stringify(stored));
+    });
+    await idPage.reload({ waitUntil: "load" });
+    const storedIds = await idPage.evaluate(() => window.__RECALL_RADAR__.getState().cards.map((card) => card.id));
+    assert.equal(new Set(storedIds).size, 3, "duplicate card ids should be reassigned on load");
+    assert.equal(storedIds[0], "same", "the first card keeps its original id");
+    await idPage.evaluate(() => {
+      location.hash = "#library";
+    });
+    await idPage.reload({ waitUntil: "load" });
+    await idPage.waitForSelector("#view-library.active");
+    const quoteButton = idPage.locator(".flashcard-item", { hasText: "QUOTE" }).locator('[data-action="edit"]');
+    assert.equal(await quoteButton.getAttribute("data-probe"), null, "quoted ids must not inject attributes");
+    assert.equal(await quoteButton.getAttribute("data-id"), 'x" data-probe="1', "quoted ids should round-trip");
+    await idPage.locator(".flashcard-item", { hasText: "DUP-B" }).locator('[data-action="edit"]').click();
+    await idPage.locator("#cardDialog").waitFor({ state: "visible" });
+    assert.equal(
+      await idPage.locator("#cardFront").inputValue(),
+      "DUP-B",
+      "editing the second duplicate should open that card"
+    );
 
     assert.deepEqual(pageErrors, []);
     assert.deepEqual(consoleErrors, []);
