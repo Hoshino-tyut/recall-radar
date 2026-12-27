@@ -75,7 +75,6 @@
 - 没有账号和云同步。
 - 三档评分是 SM-2 的简化映射，不是完整的 quality 0–5 实现，也不是 FSRS。
 - 暂不支持图片卡片、音频、共享卡组和跨设备合并。
-- 首页「未来 7 天复习负担」目前会把之后几天的柱子累计计算（详见体检记录），修复前请以「今日到期」数量为准。
 
 ### 目录结构
 
@@ -169,7 +168,6 @@ Ease never goes below 1.3, and intervals are capped at 365 days.
 - No accounts or cloud sync.
 - Three ratings are a simplified SM-2 mapping, not the full quality 0–5 implementation, and not FSRS.
 - No image cards, audio, shared decks or cross-device merge.
-- The "next 7 days" forecast on the home page currently accumulates later days into each bar (see the review notes). Until fixed, rely on the due-today count.
 
 ### Project layout
 
