@@ -2801,10 +2801,22 @@
     }
 
     function normalizeState(candidate) {
+      const seenIds = new Set();
       const normalizedCards = candidate.cards
         .slice(0, MAX_CARDS)
         .map(normalizeCard)
-        .filter(Boolean);
+        .filter(Boolean)
+        .map((card) => {
+          // Duplicate ids would make edit/delete act on the wrong card; give later copies a fresh id.
+          if (!seenIds.has(card.id)) {
+            seenIds.add(card.id);
+            return card;
+          }
+          let freshId = uid();
+          while (seenIds.has(freshId)) freshId = uid();
+          seenIds.add(freshId);
+          return { ...card, id: freshId };
+        });
 
       return {
         version: APP_VERSION,
@@ -3118,7 +3130,7 @@
         const dayEnd = dayStart + DAY_MS - 1;
         const count = index === 0
           ? state.cards.filter((card) => card.dueAt <= dayEnd).length
-          : state.cards.filter((card) => card.dueAt > todayStart && card.dueAt <= dayEnd).length;
+          : state.cards.filter((card) => card.dueAt >= dayStart && card.dueAt <= dayEnd).length;
         return { dayStart, count };
       });
       const max = Math.max(1, ...days.map((day) => day.count));
@@ -3209,8 +3221,8 @@
                 <span class="stage-label ${stage}">${getStageLabel(card)}</span>${formatDue(card)}
               </span>
               <div class="card-menu">
-                <button class="mini-icon" type="button" data-action="edit" data-id="${card.id}" title="编辑卡片" aria-label="编辑卡片">✎</button>
-                <button class="mini-icon danger" type="button" data-action="delete" data-id="${card.id}" title="删除卡片" aria-label="删除卡片">×</button>
+                <button class="mini-icon" type="button" data-action="edit" data-id="${escapeHtml(card.id)}" title="编辑卡片" aria-label="编辑卡片">✎</button>
+                <button class="mini-icon danger" type="button" data-action="delete" data-id="${escapeHtml(card.id)}" title="删除卡片" aria-label="删除卡片">×</button>
               </div>
             </div>
             <h3 class="flashcard-front">${escapeHtml(card.front)}</h3>
